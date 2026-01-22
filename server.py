@@ -8,7 +8,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-# We only need Deepgram and LangChain now
+
 from deepgram import DeepgramClient, LiveTranscriptionEvents, LiveOptions, SpeakOptions
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
@@ -26,12 +26,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- CLIENTS ---
-# Only Deepgram and Groq needed
+
 deepgram = DeepgramClient(os.getenv("DEEPGRAM_API_KEY"))
 llm = ChatGroq(temperature=0, model_name="llama-3.1-8b-instant", groq_api_key=os.getenv("GROQ_API_KEY"))
 
-# --- BRAIN ---
+
 class AgentState(MessagesState):
     pass
 
@@ -46,7 +45,7 @@ workflow.add_edge(START, "agent")
 workflow.add_edge("agent", END)
 agent_app = workflow.compile()
 
-# --- FRONTEND ---
+
 html = """
 <!DOCTYPE html>
 <html>
@@ -66,7 +65,7 @@ html = """
     </style>
 </head>
 <body>
-    <h1>⚡ Deepgram Voice Agent</h1>
+    <h1> Deepgram Voice Agent</h1>
     <div id="status">Ready</div>
     
     <button id="startBtn" onclick="startCall()">📞 Start Call</button>
@@ -95,7 +94,7 @@ html = """
             socket = new WebSocket(wsUrl);
 
             socket.onopen = async () => {
-                log("✅ Connected", 'sys');
+                log(" Connected", 'sys');
                 document.getElementById("status").innerText = "Listening...";
                 
                 try {
@@ -155,7 +154,7 @@ async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     print("✅ Browser Connected")
     
-    # --- GECKO PERSONA ---
+    
     gecko_prompt = """
     You are the Senior AI Consultant for Gecko, a platform specializing in GEO (Generative Engine Optimization). 
     Your goal is to help businesses control how they appear in AI search results (like ChatGPT, Perplexity, and Gemini).
@@ -244,4 +243,5 @@ async def websocket_endpoint(websocket: WebSocket):
 if __name__ == "__main__":
     import uvicorn
     print("\n\n🚀 DEEPGRAM ALL-IN-ONE SERVER LIVE\n")
+
     uvicorn.run(app, host="127.0.0.1", port=8000)
